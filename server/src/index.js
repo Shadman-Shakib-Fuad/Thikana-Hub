@@ -114,6 +114,15 @@ app.use(
 // =====================================
 
 const apiLimiter = rateLimit({
+  // Exclude the health endpoint from global API rate limiting.
+  skip: (req) => {
+    const path = req.originalUrl.split("?")[0];
+    return (
+      (req.method === "GET" || req.method === "HEAD") &&
+      (path === "/api/v1/health" ||
+       path === "/api/v1/health/")
+    );
+  },
   windowMs: 15 * 60 * 1000,
   limit: 200,
 
