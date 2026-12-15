@@ -1,0 +1,52 @@
+/* Phase 13.6–13.9: Android-only. No auth, API or data logic here. */
+.th-session-skeleton { display: none; }
+@keyframes th-polish-enter {
+  from { opacity: .65; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+@media (max-width: 63.999rem) {
+  html[data-thikanahub-native="android"] .th-auth-layout { min-height: 100dvh; background: #f8fafc; }
+  html[data-thikanahub-native="android"] .th-auth-section { padding: 18px 16px 24px; }
+  html[data-thikanahub-native="android"] .th-auth-center { align-items: flex-start; padding-block: 24px; }
+  html[data-thikanahub-native="android"] .th-auth-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 24px; padding: clamp(14px, 5vw, 24px); box-shadow: 0 8px 30px #0f172a08; }
+  html[data-thikanahub-native="android"] .th-auth-logo { margin-bottom: 20px; }
+  html[data-thikanahub-native="android"] .th-auth-heading { margin-bottom: 24px; }
+  html[data-thikanahub-native="android"] .th-auth-heading h2 { font-size: clamp(24px, 7vw, 32px); line-height: 1.2; }
+  html[data-thikanahub-native="android"] .th-auth-heading p { line-height: 1.55; }
+  html[data-thikanahub-native="android"] .th-auth-fields input { font-size: 16px; border-radius: 14px; }
+  html[data-thikanahub-native="android"] .th-auth-submit { min-height: 52px; border-radius: 16px; }
+  html[data-thikanahub-native="android"] .th-password-toggle { right: 4px; width: 44px; height: 44px; display: grid; place-items: center; }
+  html[data-thikanahub-native="android"] .th-auth-guidelines { border-radius: 16px; }
+  html[data-thikanahub-native="android"] .th-auth-success h2 { font-size: 26px; line-height: 1.2; }
+  html[data-thikanahub-native="android"] .th-session-loading { width: min(86vw, 340px); }
+  html[data-thikanahub-native="android"] .th-session-skeleton { display: grid; gap: 12px; margin-bottom: 24px; }
+  html[data-thikanahub-native="android"] .th-session-skeleton-banner { height: 104px; }
+  html[data-thikanahub-native="android"] .th-session-skeleton-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
+  html[data-thikanahub-native="android"] .th-session-skeleton-grid > div { height: 72px; }
+  /* Route-scoped controls; no guesses about resolver/share state or API. */
+  html[data-thikanahub-native="android"][data-th-screen="address"] main :is(input:not([type]), input[type="text"], input[type="search"], input[type="email"], textarea, select),
+  html[data-thikanahub-native="android"][data-th-screen="share"] main :is(input:not([type]), input[type="text"], textarea, select) { font-size: 16px; max-width: 100%; }
+  html[data-thikanahub-native="android"] [aria-label="Secure address sharing"] { border-radius: 20px; overflow-wrap: anywhere; }
+  html[data-thikanahub-native="android"] [aria-label="Secure address sharing"] :is(button,select) { min-height: 44px; }
+  html[data-thikanahub-native="android"] [aria-label="Secure address sharing"] input[readonly] { font-size: 14px; min-height: 44px; }
+  html[data-thikanahub-native="android"] [aria-label="Secure address sharing"] input[type="checkbox"] { flex-shrink: 0; width: 18px; height: 18px; accent-color: #047857; }
+  html[data-thikanahub-native="android"] .th-dm-drawer { max-width: 88vw; overscroll-behavior-y: contain; padding-bottom: env(safe-area-inset-bottom, 0px); }
+  html[data-thikanahub-native="android"] .th-dm-header { background: #fff; backdrop-filter: none; }
+  html[data-thikanahub-native="android"] .th-dm-content { padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
+  html[data-thikanahub-native="android"] .th-dm-header button { min-width: 44px; min-height: 44px; }
+  /* Keep existing admin navigation and all permission checks intact. */
+  html[data-thikanahub-native="android"][data-th-screen="admin"] main :is(input[type="text"],input[type="search"],textarea,select) { font-size: 16px; max-width: 100%; }
+  /* Do not suppress zoom or override native keyboard/inset handling. */
+  html[data-thikanahub-native="android"] :is(.th-auth-card,.th-dashboard-native-panel,.th-dm-drawer) :focus-visible { outline-offset: 2px; }
+}
+@media (max-width: 63.999rem) and (prefers-reduced-motion: no-preference) {
+  html[data-thikanahub-native="android"] .th-auth-success { animation: th-polish-enter 200ms var(--motion-ease); }
+  html[data-thikanahub-native="android"] .th-auth-form { animation: th-polish-enter 180ms var(--motion-ease); }
+  html[data-thikanahub-native="android"] .th-auth-submit { transition: scale var(--motion-fast) var(--motion-press), background-color var(--motion-fast); }
+  html[data-thikanahub-native="android"] [aria-label="Secure address sharing"] [role="status"] { animation: th-native-page-enter 180ms var(--motion-ease); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-thikanahub-native="android"] .th-auth-form,
+  html[data-thikanahub-native="android"] .th-auth-success,
+  html[data-thikanahub-native="android"] .th-session-skeleton .th-skeleton { animation: none !important; }
+}

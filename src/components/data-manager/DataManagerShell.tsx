@@ -163,7 +163,7 @@ export default function DataManagerShell({
     .join("");
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
+    <div className="th-dm-root min-h-screen bg-slate-50 text-slate-900">
       {menuOpen && (
         <button
           type="button"
@@ -175,7 +175,7 @@ export default function DataManagerShell({
 
       <aside
         className={[
-          "fixed inset-y-0 left-0 z-50 flex w-72 flex-col",
+          "th-dm-drawer fixed inset-y-0 left-0 z-50 flex w-72 flex-col",
           "overflow-y-auto bg-slate-900 text-white",
           "transition-transform duration-200",
           "lg:translate-x-0",
@@ -310,7 +310,7 @@ export default function DataManagerShell({
       </aside>
 
       <div className="min-w-0 lg:pl-72">
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-slate-200 bg-white/95 px-4 backdrop-blur md:px-8">
+        <header className="th-dm-header sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-slate-200 bg-white/95 px-4 backdrop-blur md:px-8">
           <div className="flex min-w-0 items-center gap-3">
             <button
               type="button"
@@ -342,7 +342,7 @@ export default function DataManagerShell({
 
         <main
           key={user.id}
-          className="mx-auto max-w-[1600px] p-4 md:p-8"
+          className="th-dm-content mx-auto max-w-[1600px] p-4 md:p-8"
         >
           {children}
         </main>

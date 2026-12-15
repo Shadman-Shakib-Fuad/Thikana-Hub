@@ -159,7 +159,7 @@ export default function AuthForm({
   // Already signed in
   if (isAuthenticated) {
     return (
-      <div className="space-y-6 text-center">
+      <div className="th-auth-success space-y-6 text-center">
 
         <CheckCircle2
           size={56}
@@ -185,7 +185,7 @@ export default function AuthForm({
   // Registration success
   if (registered) {
     return (
-      <div className="space-y-5 text-center">
+      <div className="th-auth-success space-y-5 text-center">
 
         <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
 
@@ -215,10 +215,10 @@ export default function AuthForm({
   }
 
   return (
-    <div>
+    <div className="th-auth-form">
 
       {/* Heading */}
-      <div className="mb-8">
+      <div className="th-auth-heading mb-8">
 
         <div className="mb-5 inline-flex rounded-2xl bg-emerald-50 p-4 text-emerald-700">
           <ShieldCheck size={30} />
@@ -246,7 +246,7 @@ export default function AuthForm({
 
         <fieldset
           disabled={loading || status === "loading"}
-          className="space-y-5 disabled:opacity-70"
+          className="th-auth-fields space-y-5 disabled:opacity-70"
         >
 
           {/* Full Name */}
@@ -332,7 +332,7 @@ export default function AuthForm({
 
           {/* Password Strength */}
           {isRegister && password.length > 0 && (
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+            <div className="th-auth-guidelines rounded-xl border border-slate-200 bg-slate-50 p-4">
 
               <p className="mb-3 text-xs font-bold text-slate-600">
                 Password guidelines
@@ -447,7 +447,7 @@ export default function AuthForm({
           <button
             type="submit"
             disabled={loading || status === "loading"}
-            className="flex h-14 w-full items-center justify-center gap-3 rounded-xl bg-emerald-700 font-bold text-white shadow-lg shadow-emerald-700/20 transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-70"
+            className="th-auth-submit flex h-14 w-full items-center justify-center gap-3 rounded-xl bg-emerald-700 font-bold text-white shadow-lg shadow-emerald-700/20 transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-70"
           >
 
             {loading || status === "loading" ? (

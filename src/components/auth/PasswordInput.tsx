@@ -26,7 +26,7 @@ export default function PasswordInput({
   const [showPassword, setShowPassword] = useState(false);
 
   return (
-    <div className="space-y-2">
+    <div className="th-password-field space-y-2">
 
       <label
         htmlFor={id}
@@ -64,7 +64,7 @@ export default function PasswordInput({
               ? `Hide ${label.toLowerCase()}`
               : `Show ${label.toLowerCase()}`
           }
-          className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 transition hover:text-emerald-700"
+          className="th-password-toggle absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 transition hover:text-emerald-700"
         >
           {showPassword ? (
             <EyeOff size={20} />

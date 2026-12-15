@@ -9,13 +9,68 @@ import {
   ArrowRight,
   Database,
   RefreshCw,
+  Bookmark,
+  History,
+  ListChecks,
+  BarChart3,
 } from "lucide-react";
 
 import { useAuth } from "@/context/AuthContext";
-
 import { ROLE_LABELS } from "@/types/auth";
 
 import DashboardShell from "./DashboardShell";
+import "./native-overview.css";
+
+const quickActions = [
+  {
+    title: "Saved Addresses",
+    href: "/dashboard/saved/",
+    icon: Bookmark,
+    color: "bg-emerald-50 text-emerald-700",
+  },
+  {
+    title: "Search History",
+    href: "/dashboard/history/",
+    icon: History,
+    color: "bg-blue-50 text-blue-700",
+  },
+  {
+    title: "Manual Reviews",
+    href: "/dashboard/reviews/",
+    icon: ListChecks,
+    color: "bg-violet-50 text-violet-700",
+  },
+  {
+    title: "Analytics",
+    href: "/dashboard/analytics/",
+    icon: BarChart3,
+    color: "bg-amber-50 text-amber-700",
+  },
+] as const;
+
+const systemFeatures = [
+  {
+    title: "Intelligent Matching",
+    description:
+      "Multilingual address normalization and ranked locality suggestions.",
+    icon: ScanSearch,
+    color: "bg-emerald-50 text-emerald-700",
+  },
+  {
+    title: "Secure Authentication",
+    description:
+      "Protected sessions and role-based access controls.",
+    icon: ShieldCheck,
+    color: "bg-blue-50 text-blue-700",
+  },
+  {
+    title: "Encrypted Storage",
+    description:
+      "Private address fields are protected with AES-256-GCM encryption at rest.",
+    icon: Database,
+    color: "bg-violet-50 text-violet-700",
+  },
+] as const;
 
 function DashboardOverview() {
   const { user, refreshUser } = useAuth();
@@ -24,15 +79,55 @@ function DashboardOverview() {
 
   const isMerchant = user.role === "merchant";
 
+  const accountDetails = [
+    {
+      label: "Full Name",
+      value: user.name,
+      style: "break-words text-slate-800",
+    },
+    {
+      label: "Email Address",
+      value: user.email,
+      style: "break-all text-slate-800",
+    },
+    {
+      label: "Account Role",
+      value: ROLE_LABELS[user.role],
+      style: "text-emerald-700",
+    },
+    {
+      label: "Account Status",
+      value: user.status,
+      style: "capitalize text-slate-800",
+    },
+    {
+      label: "Member Since",
+      value: new Date(user.createdAt).toLocaleDateString(
+        "en-GB",
+        {
+          day: "numeric",
+          month: "long",
+          year: "numeric",
+        }
+      ),
+      style: "text-slate-800",
+    },
+  ];
+
   return (
-    <div className="space-y-8">
+    <div className="th-overview space-y-8">
 
-      {/* Welcome Banner */}
-      <section className="relative overflow-hidden rounded-3xl bg-linear-to-br from-emerald-800 to-emerald-600 p-6 text-white sm:p-9">
+      {/* WELCOME BANNER */}
 
-        <div className="absolute -right-16 -top-20 h-72 w-72 rounded-full bg-white/10" />
+      <section className="th-overview-welcome relative overflow-hidden rounded-3xl bg-linear-to-br from-emerald-800 to-emerald-600 p-6 text-white sm:p-9">
+
+        <div
+          aria-hidden="true"
+          className="absolute -right-16 -top-20 h-72 w-72 rounded-full bg-white/10"
+        />
 
         <div className="relative">
+
           <p className="mb-3 text-sm font-medium text-emerald-100">
             YOUR SECURE WORKSPACE
           </p>
@@ -50,7 +145,7 @@ function DashboardOverview() {
           {isMerchant && (
             <Link
               href="/dashboard/resolve/"
-              className="mt-6 inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-bold text-emerald-800 transition hover:bg-emerald-50"
+              className="th-overview-welcome-action mt-6 inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-bold text-emerald-800 transition hover:bg-emerald-50"
             >
               Resolve an Address
               <ArrowRight size={18} />
@@ -59,59 +154,97 @@ function DashboardOverview() {
         </div>
       </section>
 
-      {/* System Features */}
-      <section className="grid gap-4 md:grid-cols-3">
+      {/* NATIVE MERCHANT QUICK ACTIONS */}
 
-        <article className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-          <div className="mb-4 w-fit rounded-xl bg-emerald-50 p-3 text-emerald-700">
-            <ScanSearch size={25} />
-          </div>
+      {isMerchant && (
+        <section
+          className="th-overview-quick"
+          aria-label="Quick actions"
+        >
+          <h2 className="text-base font-bold text-slate-900">
+            Quick Actions
+          </h2>
 
-          <h3 className="font-bold text-slate-900">
-            Intelligent Matching
-          </h3>
-
-          <p className="mt-2 text-sm leading-relaxed text-slate-500">
-            Multilingual address normalization and
-            ranked locality suggestions.
+          <p className="mt-1 text-xs text-slate-500">
+            Access your workspace in one tap.
           </p>
-        </article>
 
-        <article className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-          <div className="mb-4 w-fit rounded-xl bg-blue-50 p-3 text-blue-700">
-            <ShieldCheck size={25} />
+          <div className="th-overview-quick-grid">
+
+            {quickActions.map((item) => {
+              const Icon = item.icon;
+
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className="th-overview-quick-card"
+                >
+                  <div
+                    className={`mb-3 flex h-10 w-10 items-center justify-center rounded-xl ${item.color}`}
+                  >
+                    <Icon
+                      size={21}
+                      aria-hidden="true"
+                    />
+                  </div>
+
+                  <div className="mt-auto flex items-center justify-between gap-1">
+                    <span className="text-xs font-semibold text-slate-800">
+                      {item.title}
+                    </span>
+
+                    <ArrowRight
+                      size={14}
+                      aria-hidden="true"
+                      className="shrink-0 text-slate-400"
+                    />
+                  </div>
+                </Link>
+              );
+            })}
+
           </div>
+        </section>
+      )}
 
-          <h3 className="font-bold text-slate-900">
-            Secure Authentication
-          </h3>
+      {/* SYSTEM FEATURES */}
 
-          <p className="mt-2 text-sm leading-relaxed text-slate-500">
-            Protected sessions and role-based
-            access controls.
-          </p>
-        </article>
+      <section className="th-overview-features grid gap-4 md:grid-cols-3">
 
-        <article className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-          <div className="mb-4 w-fit rounded-xl bg-violet-50 p-3 text-violet-700">
-            <Database size={25} />
-          </div>
+        {systemFeatures.map((item) => {
+          const Icon = item.icon;
 
-          <h3 className="font-bold text-slate-900">
-            Encrypted Storage
-          </h3>
+          return (
+            <article
+              key={item.title}
+              className="th-overview-feature rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
+            >
+              <div
+                className={`th-overview-feature-icon mb-4 w-fit rounded-xl p-3 ${item.color}`}
+              >
+                <Icon size={25} />
+              </div>
 
-          <p className="mt-2 text-sm leading-relaxed text-slate-500">
-            Private address fields are protected
-            with AES-256-GCM encryption at rest.
-          </p>
-        </article>
+              <h3 className="font-bold text-slate-900">
+                {item.title}
+              </h3>
+
+              <p className="mt-2 text-sm leading-relaxed text-slate-500">
+                {item.description}
+              </p>
+            </article>
+          );
+        })}
+
       </section>
 
-      {/* User Profile */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      {/* ACCOUNT INFORMATION */}
+
+      <section className="th-overview-account rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
 
         <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+
           <div className="flex items-center gap-3">
 
             <div className="rounded-xl bg-slate-100 p-3 text-slate-700">
@@ -137,66 +270,27 @@ function DashboardOverview() {
             <RefreshCw size={16} />
             Refresh
           </button>
+
         </div>
 
         <dl className="grid gap-5 sm:grid-cols-2">
 
-          <div className="min-w-0 rounded-xl bg-slate-50 p-4">
-            <dt className="text-xs text-slate-500">
-              Full Name
-            </dt>
+          {accountDetails.map((item) => (
+            <div
+              key={item.label}
+              className="min-w-0 rounded-xl bg-slate-50 p-4"
+            >
+              <dt className="text-xs text-slate-500">
+                {item.label}
+              </dt>
 
-            <dd className="mt-1 break-words font-semibold text-slate-800">
-              {user.name}
-            </dd>
-          </div>
-
-          <div className="min-w-0 rounded-xl bg-slate-50 p-4">
-            <dt className="text-xs text-slate-500">
-              Email Address
-            </dt>
-
-            <dd className="mt-1 break-all font-semibold text-slate-800">
-              {user.email}
-            </dd>
-          </div>
-
-          <div className="rounded-xl bg-slate-50 p-4">
-            <dt className="text-xs text-slate-500">
-              Account Role
-            </dt>
-
-            <dd className="mt-1 font-semibold text-emerald-700">
-              {ROLE_LABELS[user.role]}
-            </dd>
-          </div>
-
-          <div className="rounded-xl bg-slate-50 p-4">
-            <dt className="text-xs text-slate-500">
-              Account Status
-            </dt>
-
-            <dd className="mt-1 font-semibold capitalize text-slate-800">
-              {user.status}
-            </dd>
-          </div>
-
-          <div className="rounded-xl bg-slate-50 p-4">
-            <dt className="text-xs text-slate-500">
-              Member Since
-            </dt>
-
-            <dd className="mt-1 font-semibold text-slate-800">
-              {new Date(user.createdAt).toLocaleDateString(
-                "en-GB",
-                {
-                  day: "numeric",
-                  month: "long",
-                  year: "numeric",
-                }
-              )}
-            </dd>
-          </div>
+              <dd
+                className={`mt-1 font-semibold ${item.style}`}
+              >
+                {item.value}
+              </dd>
+            </div>
+          ))}
 
         </dl>
       </section>

@@ -1,10 +1,12 @@
 "use client";
+
 import BrandLogo from "@/components/branding/BrandLogo";
 
 import Link from "next/link";
 
 import {
   useEffect,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -25,10 +27,13 @@ import {
   AlertCircle,
   RefreshCw,
   House,
+  Menu,
 } from "lucide-react";
 
 import { useAuth } from "@/context/AuthContext";
 import { ROLE_LABELS } from "@/types/auth";
+
+import "./native-dashboard.css";
 
 // =====================================
 // DASHBOARD TYPES
@@ -103,6 +108,24 @@ const merchantNavigation = [
 ] as const;
 
 // =====================================
+// NATIVE MOBILE NAVIGATION
+// =====================================
+
+const primaryMerchantNavigation =
+  merchantNavigation.filter(
+    (item) =>
+      item.id === "resolve" ||
+      item.id === "saved"
+  );
+
+const moreMerchantNavigation =
+  merchantNavigation.filter(
+    (item) =>
+      item.id !== "resolve" &&
+      item.id !== "saved"
+  );
+
+// =====================================
 // DASHBOARD SHELL
 // =====================================
 
@@ -124,6 +147,12 @@ export default function DashboardShell({
 
   const [logoutError, setLogoutError] =
     useState("");
+
+  const [moreOpen, setMoreOpen] =
+    useState(false);
+
+  const moreButtonRef =
+    useRef<HTMLButtonElement>(null);
 
   const isMerchant =
     user?.role === "merchant";
@@ -169,14 +198,12 @@ export default function DashboardShell({
       await logout();
 
       router.replace("/login/");
-
     } catch (error) {
       setLogoutError(
         error instanceof Error
           ? error.message
           : "Unable to sign out."
       );
-
     } finally {
       setLogoutLoading(false);
     }
@@ -193,7 +220,16 @@ export default function DashboardShell({
   ) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-slate-50">
-        <div className="text-center">
+        <div className="th-session-loading text-center" role="status" aria-live="polite">
+          {status === "loading" && (
+            <div className="th-session-skeleton" aria-hidden="true">
+              <div className="th-skeleton th-session-skeleton-banner" />
+              <div className="th-session-skeleton-grid">
+                <div className="th-skeleton" />
+                <div className="th-skeleton" />
+              </div>
+            </div>
+          )}
           <Loader2
             size={40}
             className="mx-auto mb-4 animate-spin text-emerald-600"
@@ -217,6 +253,7 @@ export default function DashboardShell({
     return (
       <div className="flex min-h-screen items-center justify-center bg-slate-50 p-6">
         <div className="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-8 text-center shadow-sm">
+
           <AlertCircle
             size={44}
             className="mx-auto mb-4 text-amber-500"
@@ -262,6 +299,12 @@ export default function DashboardShell({
     ? active === "reviewer"
     : active === "overview";
 
+  const moreActive =
+    isMerchant &&
+    moreMerchantNavigation.some(
+      (item) => item.id === active
+    );
+
   // =================================
   // ROLE-BASED PAGE ACCESS
   // =================================
@@ -286,13 +329,11 @@ export default function DashboardShell({
     }`;
 
   return (
-    <div className="min-h-screen bg-slate-50 lg:flex">
+    <div className="th-dashboard-root min-h-screen bg-slate-50 lg:flex">
 
-      {/* =================================
-          SIDEBAR
-      ================================= */}
+      {/* EXISTING WEBSITE SIDEBAR */}
 
-      <aside className="flex w-full flex-col bg-slate-900 text-white lg:sticky lg:top-0 lg:h-screen lg:w-64 lg:shrink-0 lg:overflow-y-auto">
+      <aside className="th-dashboard-sidebar flex w-full flex-col bg-slate-900 text-white lg:sticky lg:top-0 lg:h-screen lg:w-64 lg:shrink-0 lg:overflow-y-auto">
 
         <Link
           href="/"
@@ -312,8 +353,6 @@ export default function DashboardShell({
         </Link>
 
         <div className="mx-5 border-t border-slate-800" />
-
-        {/* ROLE NAVIGATION */}
 
         <nav
           aria-label="Dashboard navigation"
@@ -340,8 +379,6 @@ export default function DashboardShell({
               ? "Reviewer Overview"
               : "Overview"}
           </Link>
-
-          {/* MERCHANT-ONLY NAVIGATION */}
 
           {isMerchant &&
             merchantNavigation.map((item) => {
@@ -375,10 +412,10 @@ export default function DashboardShell({
           </Link>
         </nav>
 
-        {/* ACCOUNT INFORMATION */}
-
         <div className="mt-auto border-t border-slate-800 p-4">
+
           <div className="mb-4 flex items-center gap-3 rounded-xl bg-slate-800 p-3">
+
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-700 font-bold">
               {initials}
             </div>
@@ -423,15 +460,46 @@ export default function DashboardShell({
             </p>
           )}
         </div>
-
       </aside>
 
-      {/* =================================
-          MAIN CONTENT
-      ================================= */}
+      {/* MAIN CONTENT */}
 
       <div className="min-w-0 flex-1">
-        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-white px-5 py-4 sm:px-8">
+
+        <header className="th-dashboard-header flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-white px-5 py-4 sm:px-8">
+
+          {/* ANDROID-ONLY BRAND HEADER */}
+
+          <div className="th-dashboard-native-brand">
+
+            <Link
+              href="/"
+              className="flex items-center gap-2"
+            >
+              <BrandLogo
+                variant="icon"
+                decorative
+              />
+
+              <div>
+                <p className="text-lg font-extrabold tracking-tight text-emerald-800">
+                  ThikanaHub
+                </p>
+
+                <p className="text-[10px] font-medium text-slate-500">
+                  Secure Address Workspace
+                </p>
+              </div>
+            </Link>
+
+            <div
+              aria-hidden="true"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-sm font-bold text-emerald-800"
+            >
+              {initials}
+            </div>
+          </div>
+
           <div>
             <p className="text-xs font-medium text-slate-400">
               Workspace / Dashboard
@@ -452,12 +520,13 @@ export default function DashboardShell({
 
         <main
           key={`${user.id}:${active}`}
-          className="mx-auto max-w-7xl p-4 sm:p-8"
+          className="th-motion-enter mx-auto max-w-7xl p-4 sm:p-8"
         >
           {canAccessPage ? (
             children
           ) : (
             <div className="rounded-2xl border border-amber-200 bg-amber-50 p-6">
+
               <AlertCircle className="mb-3 text-amber-600" />
 
               <h2 className="font-bold text-amber-900">
@@ -479,6 +548,216 @@ export default function DashboardShell({
           )}
         </main>
       </div>
+
+      {/* ANDROID BOTTOM NAVIGATION */}
+
+      <nav
+        aria-label="Mobile dashboard navigation"
+        className="th-dashboard-native-nav"
+        onKeyDown={(event) => {
+          if (
+            event.key === "Escape" &&
+            moreOpen
+          ) {
+            setMoreOpen(false);
+            moreButtonRef.current?.focus();
+          }
+        }}
+      >
+
+        {/* MORE MENU */}
+
+        <div
+          id="th-dashboard-more"
+          hidden={!moreOpen}
+          className="th-dashboard-native-panel th-motion-enter"
+        >
+
+          <div className="mb-3 flex items-center gap-3 rounded-2xl bg-emerald-50 p-3">
+
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-emerald-700 text-sm font-bold text-white">
+              {initials}
+            </div>
+
+            <div className="min-w-0">
+              <p className="truncate text-sm font-bold text-slate-900">
+                {user.name}
+              </p>
+
+              <p className="mt-1 text-xs text-emerald-700">
+                {ROLE_LABELS[user.role]}
+              </p>
+            </div>
+          </div>
+
+          <div className="space-y-1">
+
+            {isMerchant &&
+              moreMerchantNavigation.map((item) => {
+                const Icon = item.icon;
+
+                return (
+                  <Link
+                    key={item.id}
+                    href={item.href}
+                    aria-current={
+                      active === item.id
+                        ? "page"
+                        : undefined
+                    }
+                    onClick={() => setMoreOpen(false)}
+                    className="th-dashboard-native-menu-link"
+                  >
+                    <Icon
+                      size={21}
+                      aria-hidden="true"
+                    />
+
+                    {item.label}
+                  </Link>
+                );
+              })}
+
+            {isMerchant && (
+              <Link
+                href="/"
+                onClick={() => setMoreOpen(false)}
+                className="th-dashboard-native-menu-link"
+              >
+                <House
+                  size={21}
+                  aria-hidden="true"
+                />
+
+                Homepage
+              </Link>
+            )}
+          </div>
+
+          <div className="mt-3 border-t border-slate-200 pt-3">
+
+            <button
+              type="button"
+              disabled={logoutLoading}
+              onClick={() => void handleLogout()}
+              className="flex min-h-12 w-full items-center gap-3 rounded-xl bg-red-50 px-3 py-3 text-sm font-semibold text-red-700 disabled:opacity-50"
+            >
+              {logoutLoading ? (
+                <Loader2
+                  size={20}
+                  className="animate-spin"
+                />
+              ) : (
+                <LogOut size={20} />
+              )}
+
+              {logoutLoading
+                ? "Signing out..."
+                : "Sign Out"}
+            </button>
+
+            {logoutError && (
+              <p
+                role="alert"
+                className="mt-2 text-xs text-red-700"
+              >
+                {logoutError}
+              </p>
+            )}
+          </div>
+        </div>
+
+        {/* PRIMARY TABS */}
+
+        <div className="th-dashboard-native-tabs">
+
+          <Link
+            href={overviewHref}
+            aria-current={
+              overviewActive ? "page" : undefined
+            }
+            data-selected={overviewActive}
+            onClick={() => setMoreOpen(false)}
+            className="th-dashboard-native-tab"
+          >
+            <span className="th-dashboard-native-tab-icon">
+              <LayoutDashboard
+                size={23}
+                aria-hidden="true"
+              />
+            </span>
+
+            Overview
+          </Link>
+
+          {isMerchant &&
+            primaryMerchantNavigation.map((item) => {
+              const Icon = item.icon;
+
+              return (
+                <Link
+                  key={item.id}
+                  href={item.href}
+                  aria-current={
+                    active === item.id
+                      ? "page"
+                      : undefined
+                  }
+                  data-selected={active === item.id}
+                  onClick={() => setMoreOpen(false)}
+                  className="th-dashboard-native-tab"
+                >
+                  <span className="th-dashboard-native-tab-icon">
+                    <Icon
+                      size={23}
+                      aria-hidden="true"
+                    />
+                  </span>
+
+                  {item.id === "resolve"
+                    ? "Resolve"
+                    : "Saved"}
+                </Link>
+              );
+            })}
+
+          {!isMerchant && (
+            <Link
+              href="/"
+              onClick={() => setMoreOpen(false)}
+              className="th-dashboard-native-tab"
+            >
+              <span className="th-dashboard-native-tab-icon">
+                <House
+                  size={23}
+                  aria-hidden="true"
+                />
+              </span>
+
+              Homepage
+            </Link>
+          )}
+
+          <button
+            ref={moreButtonRef}
+            type="button"
+            aria-expanded={moreOpen}
+            aria-controls="th-dashboard-more"
+            data-selected={moreOpen || moreActive}
+            onClick={() => setMoreOpen((open) => !open)}
+            className="th-dashboard-native-tab"
+          >
+            <span className="th-dashboard-native-tab-icon">
+              <Menu
+                size={23}
+                aria-hidden="true"
+              />
+            </span>
+
+            More
+          </button>
+        </div>
+      </nav>
     </div>
   );
 }

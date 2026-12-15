@@ -16,6 +16,18 @@
   --success: #16a34a;
   --warning: #d97706;
   --danger: #dc2626;
+
+  /* Mobile animation tokens */
+
+  --motion-fast: 120ms;
+  --motion-normal: 200ms;
+  --motion-slow: 300ms;
+
+  --motion-ease:
+    cubic-bezier(0.22, 1, 0.36, 1);
+
+  --motion-press:
+    cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 @theme inline {
@@ -30,6 +42,8 @@
 
   --font-sans: Arial, "Segoe UI", sans-serif;
 }
+
+/* Existing website styles */
 
 * {
   box-sizing: border-box;
@@ -74,12 +88,145 @@ button {
   outline-offset: 4px;
 }
 
+/* Native Android experience */
+
+html[data-thikanahub-native="android"] body {
+  font-family:
+    system-ui,
+    "Roboto",
+    Arial,
+    sans-serif;
+}
+
+@layer base {
+  :where(html[data-thikanahub-native="android"])
+  :where(button, a[href]) {
+    touch-action: manipulation;
+
+    -webkit-tap-highlight-color:
+      rgba(16, 185, 129, 0.12);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :where(html[data-thikanahub-native="android"])
+    :where(button:not(:disabled):not([aria-disabled="true"])) {
+      transition:
+        scale var(--motion-fast) var(--motion-press);
+    }
+
+    :where(html[data-thikanahub-native="android"])
+    :where(button:not(:disabled):not([aria-disabled="true"])):active {
+      scale: 0.98;
+    }
+  }
+}
+
+/* Animation keyframes */
+
+@keyframes thikanahub-fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes thikanahub-slide-up {
+  from {
+    opacity: 0.8;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes thikanahub-scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes thikanahub-shimmer {
+  from {
+    background-position: 200% 0;
+  }
+
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* Reusable native animation classes */
+
+html[data-thikanahub-native="android"]
+.th-motion-fade {
+  animation:
+    thikanahub-fade-in
+    var(--motion-normal)
+    var(--motion-ease);
+}
+
+html[data-thikanahub-native="android"]
+.th-motion-enter {
+  animation:
+    thikanahub-slide-up
+    var(--motion-normal)
+    var(--motion-ease);
+}
+
+html[data-thikanahub-native="android"]
+.th-motion-scale {
+  animation:
+    thikanahub-scale-in
+    var(--motion-normal)
+    var(--motion-ease);
+}
+
+/* Skeleton loading */
+
+html[data-thikanahub-native="android"]
+.th-skeleton {
+  border-radius: 12px;
+
+  background: linear-gradient(
+    90deg,
+    #e2e8f0 25%,
+    #f1f5f9 50%,
+    #e2e8f0 75%
+  );
+
+  background-size: 200% 100%;
+
+  animation:
+    thikanahub-shimmer
+    1.5s linear infinite;
+}
+
+/* Accessible reduced motion */
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     scroll-behavior: auto !important;
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+
+  html[data-thikanahub-native="android"]
+  button:active {
+    scale: 1;
   }
 }

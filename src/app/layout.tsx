@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 
 import { AuthProvider } from "@/context/AuthContext";
+import NativeExperience from "@/components/shared/NativeExperience";
 
 import "./globals.css";
 
@@ -37,17 +38,15 @@ export default function RootLayout({
 }: Readonly<{
   children: ReactNode;
 }>) {
-
   return (
     <html lang="en" data-scroll-behavior="smooth">
       <body className="antialiased">
+        <NativeExperience />
 
         <AuthProvider>
           {children}
         </AuthProvider>
-
       </body>
     </html>
   );
-
 }

@@ -34,7 +34,7 @@ export default function AuthLayout({
   children: ReactNode;
 }) {
   return (
-    <main className="grid min-h-screen bg-white lg:grid-cols-2">
+    <main className="th-auth-layout grid min-h-screen bg-white lg:grid-cols-2">
 
       {/* Left Branding Section */}
       <section className="relative hidden flex-col justify-between overflow-hidden bg-slate-950 p-12 text-white lg:flex xl:p-16">
@@ -128,7 +128,7 @@ export default function AuthLayout({
       </section>
 
       {/* Right Form Section */}
-      <section className="flex flex-col px-5 py-7 sm:px-12 lg:px-16">
+      <section className="th-auth-section flex flex-col px-5 py-7 sm:px-12 lg:px-16">
 
         <Link
           href="/"
@@ -138,14 +138,14 @@ export default function AuthLayout({
           Back to Home
         </Link>
 
-        <div className="flex flex-1 items-center justify-center py-10">
+        <div className="th-auth-center flex flex-1 items-center justify-center py-10">
 
-          <div className="w-full max-w-md">
+          <div className="th-auth-card w-full max-w-md">
 
             {/* Mobile Logo */}
             <Link
               href="/"
-              className="mb-8 flex items-center gap-3 lg:hidden"
+              className="th-auth-logo mb-8 flex items-center gap-3 lg:hidden"
             >
               <BrandLogo variant="full" priority />
             </Link>
