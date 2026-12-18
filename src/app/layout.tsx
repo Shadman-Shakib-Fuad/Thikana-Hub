@@ -31,6 +31,10 @@ export const metadata: Metadata = {
       name: "Md Shadman Shakib Fuad",
     },
   ],
+
+  verification: {
+    google: "GnVH85R0Muv9kTXIeLpRcwvlGy5ekP1FES2k7zfRsRs",
+  },
 };
 
 export default function RootLayout({
