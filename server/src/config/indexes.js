@@ -56,6 +56,8 @@ export async function initializeIndexes() {
   // Preserve all Phase 10 indexes, including unique email and session TTL.
   // Sequential initialization makes startup failures attributable to one index.
   const definitions = [
+    [mainDB, "login_otp", { expiresAt: 1 }, { expireAfterSeconds: 0, name: "login_otp_expiry" }],
+    [mainDB, "login_otp", { challengeHash: 1 }, { unique: true, name: "login_otp_challenge" }],
     [mainDB, "users", { email: 1 }, { unique: true, name: "unique_user_email" }],
     [mainDB, "sessions", { expiresAt: 1 }, { expireAfterSeconds: 0, name: "session_expiry" }],
     [mainDB, "sessions", { userId: 1 }, { name: "session_user" }],

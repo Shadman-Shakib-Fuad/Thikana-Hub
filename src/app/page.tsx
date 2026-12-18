@@ -7,7 +7,7 @@ import { Download, Smartphone, ShieldCheck } from "lucide-react";
 import { existsSync } from "node:fs";
 import path from "node:path";
 
-const APK_NAME = "ThikanaHub-v1.0.1.apk";
+const APK_NAME = "ThikanaHub-v1.0.2.apk";
 
 export default function Home() {
   const downloadEnabled =
@@ -62,7 +62,7 @@ export default function Home() {
                       Digitally signed APK
                     </span>
 
-                    <span>Version 1.0.1</span>
+                    <span>Version 1.0.2</span>
                     <span>Android 7.0+</span>
                   </div>
                 </div>

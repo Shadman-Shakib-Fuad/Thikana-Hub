@@ -34,6 +34,12 @@ const envSchema = z.object({
 
   AUDIT_DB_NAME: z.string().min(1),
 
+  GMAIL_CLIENT_ID: z.string().min(1).endsWith(".apps.googleusercontent.com"),
+  GMAIL_CLIENT_SECRET: z.string().min(1),
+  GMAIL_REFRESH_TOKEN: z.string().min(1),
+  GMAIL_SENDER_EMAIL: z.string().email(),
+  LOGIN_OTP_KEY: z.string().regex(/^[a-f0-9]{64}$/i),
+
   ADDRESS_ENCRYPTION_KEY: z
     .string()
     .regex(/^[a-f0-9]{64}$/i),

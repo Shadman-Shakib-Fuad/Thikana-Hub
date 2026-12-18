@@ -16,6 +16,7 @@ import type {
   User,
   LoginData,
   RegisterData,
+  OtpChallenge,
 } from "@/types/auth";
 
 type AuthStatus =
@@ -30,7 +31,8 @@ interface AuthContextType {
   error: string;
   isAuthenticated: boolean;
 
-  login: (data: LoginData) => Promise<void>;
+  login: (data: LoginData) => Promise<OtpChallenge>;
+  verifyOtp: (challengeId: string, otp: string) => Promise<void>;
   register: (data: RegisterData) => Promise<void>;
   logout: () => Promise<void>;
   refreshUser: () => Promise<void>;
@@ -118,8 +120,11 @@ export function AuthProvider({
   }
 
   async function login(data: LoginData) {
+    return authService.login(data);
+  }
 
-    const response = await authService.login(data);
+  async function verifyOtp(challengeId: string, otp: string) {
+    const response = await authService.verifyOtp(challengeId, otp);
 
     setUser(response.user);
     setStatus("authenticated");
@@ -148,6 +153,7 @@ export function AuthProvider({
           status === "authenticated",
 
         login,
+        verifyOtp,
         register,
         logout,
         refreshUser,

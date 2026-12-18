@@ -35,6 +35,7 @@ export async function requireAuth(
     .findOneAndUpdate(
       {
         _id: tokenHash,
+        emailOtpVerified: true,
         expiresAt: { $gt: now },
         absoluteExpiresAt: { $gt: now },
       },

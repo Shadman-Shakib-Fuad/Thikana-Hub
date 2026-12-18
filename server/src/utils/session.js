@@ -25,7 +25,7 @@ export function getSessionHash(req) {
   );
 }
 
-export async function createSession(userId, securityVersion = null, role = null, transport = "web") {
+export async function createSession(userId, securityVersion = null, role = null, transport = "web", emailOtpVerified = false) {
   if (transport === "mobile" && !env.MOBILE_AUTH_ENABLED) {
     throw new Error("Mobile authentication is disabled.");
   }
@@ -41,6 +41,7 @@ export async function createSession(userId, securityVersion = null, role = null,
       userId,
       securityVersion,
       role,
+      emailOtpVerified: emailOtpVerified === true,
 
       createdAt: now,
       lastSeenAt: now,

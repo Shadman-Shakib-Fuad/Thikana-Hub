@@ -18,6 +18,14 @@ export interface LoginData {
   password: string;
 }
 
+export interface OtpChallenge {
+  success: true;
+  otpRequired: true;
+  challengeId: string;
+  expiresIn: number;
+  resendAfter: number;
+}
+
 export interface RegisterData {
   name: string;
   email: string;

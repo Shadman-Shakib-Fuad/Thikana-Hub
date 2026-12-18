@@ -30,7 +30,16 @@ import {
   recordAudit,
 } from "../services/audit.service.js";
 
+import { beginOtp, resendOtp, consumeOtp, OtpError } from "../services/login-otp.service.js";
+
 const router = Router();
+const otpLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 30, standardHeaders: true, legacyHeaders: false, message: { success: false, code: "OTP_RATE_LIMIT", message: "Too many verification attempts. Try again later." } });
+const otpSchema = z.object({ challengeId: z.string().regex(/^[a-f0-9]{64}$/), otp: z.string().regex(/^\d{6}$/) }).strict();
+const resendSchema = otpSchema.pick({ challengeId: true });
+function otpError(res, error) {
+  if (!(error instanceof OtpError)) throw error;
+  return res.status(error.status).json({ success: false, code: error.code, message: error.message });
+}
 
 // =====================================
 // AUTHENTICATION SECURITY
@@ -81,7 +90,7 @@ const loginLimiter = rateLimit({
   limit: 10,
   standardHeaders: true,
   legacyHeaders: false,
-  skipSuccessfulRequests: true,
+  skipSuccessfulRequests: false,
   message: rateLimitMessage,
 });
 
@@ -90,7 +99,7 @@ const accountLimiter = rateLimit({
   limit: 8,
   standardHeaders: true,
   legacyHeaders: false,
-  skipSuccessfulRequests: true,
+  skipSuccessfulRequests: false,
 
   keyGenerator: (req) => {
     const email =
@@ -308,12 +317,44 @@ router.post(
       });
     }
 
+    try {
+      const challenge = await beginOtp(user, isMobileRequest(req, env.MOBILE_AUTH_ENABLED) ? "mobile" : "web");
+      await recordAudit({ req, userId: user._id, action: "LOGIN_OTP_SENT", result: "success" });
+      return res.status(202).json({ success: true, otpRequired: true, ...challenge });
+    } catch (error) {
+      await recordAudit({ req, userId: user._id, action: "LOGIN_OTP_SENT", result: "failed" });
+      return otpError(res, error);
+    }
+  }
+);
+
+router.post("/otp/resend", otpLimiter, async (req, res) => {
+  const parsed = resendSchema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ success: false, code: "INVALID_INPUT", message: "Invalid verification request." });
+  try {
+    const result = await resendOtp(parsed.data.challengeId, isMobileRequest(req, env.MOBILE_AUTH_ENABLED) ? "mobile" : "web");
+    await recordAudit({ req, action: "LOGIN_OTP_RESENT", result: "success" });
+    return res.json({ success: true, otpRequired: true, ...result });
+  } catch (error) { await recordAudit({ req, action: "LOGIN_OTP_RESENT", result: "failed" }); return otpError(res, error); }
+});
+
+router.post("/otp/verify", otpLimiter, async (req, res) => {
+    const parsed = otpSchema.safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ success: false, code: "INVALID_INPUT", message: "Enter a six-digit verification code." });
+    let user;
+    try {
+      user = await consumeOtp(parsed.data.challengeId, parsed.data.otp, isMobileRequest(req, env.MOBILE_AUTH_ENABLED) ? "mobile" : "web");
+    } catch (error) {
+      await recordAudit({ req, action: "LOGIN_OTP_VERIFY", result: "failed" });
+      return otpError(res, error);
+    }
+    const users = getMainDB().collection("users");
     const mobile = isMobileRequest(req, env.MOBILE_AUTH_ENABLED);
     const oldSessionHash = getSessionHash(req);
 
     const session = await createSession(
       user._id, user.securityVersion ?? null, user.role,
-      mobile ? "mobile" : "web"
+      mobile ? "mobile" : "web", true
     );
 
     try {
@@ -326,6 +367,7 @@ router.post(
           role: user.role,
           securityVersion: user.securityVersion ?? null,
           passwordHash: user.passwordHash,
+          email: user.email,
         },
         {
           $set: {

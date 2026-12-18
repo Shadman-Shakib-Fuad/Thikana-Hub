@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useState, useEffect, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
@@ -17,6 +17,8 @@ import {
 
 import { useAuth } from "@/context/AuthContext";
 import PasswordInput from "./PasswordInput";
+import { authService } from "@/services/auth.service";
+import type { OtpChallenge } from "@/types/auth";
 
 interface AuthFormProps {
   mode: "login" | "register";
@@ -30,6 +32,7 @@ export default function AuthForm({
 
   const {
     login,
+    verifyOtp,
     register,
     status,
     isAuthenticated,
@@ -47,6 +50,39 @@ export default function AuthForm({
   const [error, setError] = useState("");
   const [registered, setRegistered] = useState(false);
   const [loading, setLoading] = useState(false);
+
+  const [challenge, setChallenge] = useState<OtpChallenge | null>(null);
+  const [otp, setOtp] = useState("");
+  const [seconds, setSeconds] = useState(0);
+  const [resend, setResend] = useState(0);
+  useEffect(() => {
+    if (!challenge) return;
+    const start = Date.now();
+    const timer = window.setInterval(() => {
+      const elapsed = Math.floor((Date.now() - start) / 1000);
+      setSeconds(Math.max(0, challenge.expiresIn - elapsed));
+      setResend(Math.max(0, challenge.resendAfter - elapsed));
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [challenge]);
+  function acceptChallenge(value: OtpChallenge) {
+    setChallenge(value); setSeconds(value.expiresIn); setResend(value.resendAfter); setOtp("");
+  }
+  async function submitOtp(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!challenge || loading || seconds === 0 || !/^\d{6}$/.test(otp)) return;
+    setLoading(true); setError("");
+    try { await verifyOtp(challenge.challengeId, otp); setChallenge(null); router.replace("/dashboard/"); }
+    catch (error) { setError(error instanceof Error ? error.message : "Verification failed."); }
+    finally { setLoading(false); setOtp(""); }
+  }
+  async function requestResend() {
+    if (!challenge || loading || resend > 0) return;
+    setLoading(true); setError("");
+    try { acceptChallenge(await authService.resendOtp(challenge.challengeId)); }
+    catch (error) { setError(error instanceof Error ? error.message : "Unable to resend."); }
+    finally { setLoading(false); }
+  }
 
   const passwordChecks = [
     {
@@ -130,14 +166,9 @@ export default function AuthForm({
 
       } else {
 
-        await login({
-          email: email.trim(),
-          password,
-        });
-
+        const result = await login({ email: email.trim(), password });
         setPassword("");
-
-        router.replace("/dashboard/");
+        acceptChallenge(result);
 
       }
 
@@ -181,6 +212,24 @@ export default function AuthForm({
       </div>
     );
   }
+
+  if (challenge) return (
+    <div className="th-auth-form space-y-6">
+      <div className="rounded-2xl bg-emerald-50 p-4 text-emerald-700 inline-flex"><Mail size={30} /></div>
+      <div className="flex gap-2" aria-label="Step 2 of 2"><span className="h-1.5 flex-1 rounded bg-emerald-600"/><span className="h-1.5 flex-1 rounded bg-emerald-600"/></div>
+      <h2 className="text-3xl font-extrabold text-slate-900">Verify your identity</h2>
+      <p className="text-sm leading-6 text-slate-500">We sent a six-digit code to your registered email. Enter it to finish signing in.</p>
+      <form onSubmit={submitOtp} className="space-y-4">
+        <label htmlFor="login-otp" className="text-sm font-semibold text-slate-700">Verification code</label>
+        <input id="login-otp" value={otp} onChange={e=>setOtp(e.target.value.replace(/\D/g, "").slice(0,6))} inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required disabled={loading} className="h-16 w-full rounded-xl border border-slate-300 bg-slate-50 text-center text-3xl tracking-[0.3em] text-slate-900" />
+        <p className="text-sm text-slate-500">{seconds ? `Code expires in ${Math.floor(seconds/60)}:${String(seconds%60).padStart(2,"0")}` : "Code expired. Return to login to request a new code."}</p>
+        {error && <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+        <button type="submit" disabled={loading || otp.length!==6 || seconds===0} className="th-auth-submit h-14 w-full rounded-xl bg-emerald-700 font-bold text-white disabled:opacity-50">{loading ? "Please wait..." : "Verify & Sign In"}</button>
+      </form>
+      <button type="button" disabled={loading || resend>0 || seconds===0} onClick={requestResend} className="w-full text-sm font-semibold text-emerald-700 disabled:opacity-50">{resend>0 ? `Resend in ${resend}s` : "Resend code"}</button>
+      <button type="button" disabled={loading} onClick={()=>{setChallenge(null);setOtp("");setError("");}} className="w-full text-sm text-slate-600">Back to login</button>
+    </div>
+  );
 
   // Registration success
   if (registered) {

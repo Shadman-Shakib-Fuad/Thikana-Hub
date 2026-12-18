@@ -7,7 +7,7 @@ import {
   hasMobileSession,
 } from "./api";
 
-import type { AuthResponse, LoginData, RegisterData } from "@/types/auth";
+import type { AuthResponse, LoginData, RegisterData, OtpChallenge } from "@/types/auth";
 
 type LoginResponse = AuthResponse & { sessionToken?: unknown };
 
@@ -19,11 +19,18 @@ export const authService = {
     });
   },
 
-  async login(data: LoginData): Promise<AuthResponse> {
-    const response = await apiRequest<LoginResponse>("/auth/login", {
-      method: "POST",
-      body: data,
-    });
+  async login(data: LoginData): Promise<OtpChallenge> {
+    const response = await apiRequest<OtpChallenge>("/auth/login", { method: "POST", body: data });
+    if (response.otpRequired !== true || !/^[a-f0-9]{64}$/.test(response.challengeId)) throw new ApiError("OTP verification is unavailable. Please contact support.", 503, "OTP_REQUIRED");
+    return response;
+  },
+
+  resendOtp(challengeId: string) {
+    return apiRequest<OtpChallenge>("/auth/otp/resend", { method: "POST", body: { challengeId } });
+  },
+
+  async verifyOtp(challengeId: string, otp: string): Promise<AuthResponse> {
+    const response = await apiRequest<LoginResponse>("/auth/otp/verify", { method: "POST", body: { challengeId, otp } });
     if (isAndroidApp()) setMobileSessionToken(response.sessionToken);
 
     // Never expose the session token through the React context.
